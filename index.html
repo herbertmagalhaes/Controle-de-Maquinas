@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Máquinas</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#07545a;--turq:#18c6bd;--bg:#eef5f5;--card:#fff;--text:#12343a;--muted:#587276;--line:#d3e3e3;--red:#b42318;--green:#17734f}
+*{box-sizing:border-box}body{margin:0;font-family:Barlow,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+header .header-inner{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#appScreen>header{background:var(--teal);color:#fff;padding:14px 16px}.brand h1{margin:0;font-size:21px}.brand p{margin:0;font-size:13px;opacity:.8}
+.header-right{display:flex;gap:10px;align-items:center;font-size:13px}
+main{max-width:1200px;margin:16px auto;padding:0 14px}
+.btn{border:1px solid var(--line);border-radius:8px;padding:11px 16px;background:#fff;color:var(--teal);font-weight:700}.primary{background:var(--turq);border-color:var(--turq);color:#052f33}.logout{background:transparent;color:#fff}
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.tabs{display:flex;gap:4px;overflow:auto;border-bottom:2px solid var(--line);margin-bottom:12px}.tab{white-space:nowrap;border:0;background:none;padding:10px 12px;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}.tab.active{color:var(--teal);border-color:var(--turq)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.summary{display:flex;justify-content:space-between;align-items:center;margin:14px 0}.alerta{border:1px solid var(--red);color:var(--red);background:#fff;border-radius:20px;padding:7px 14px;font-weight:700}.alerta.on{background:var(--red);color:#fff}
+#tabela{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;padding-bottom:30px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--turq);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:5px}.card.ok{border-left-color:var(--green)}.card.ruim{border-left-color:var(--red)}
+.card header{display:flex;justify-content:space-between;gap:8px}.card h3{margin:0;font-size:19px;color:var(--teal)}.card small,.muted,dt{color:var(--muted);font-size:13px}.card a{color:var(--teal);font-size:14px}
+.agua{margin:4px 0;font-weight:700}.agua.ok{color:var(--green)}.agua.ruim{color:var(--red)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}dd{margin:0;overflow-wrap:anywhere}
+.card footer{display:flex;gap:8px;margin-top:auto;padding-top:8px}.card footer button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:7px;color:var(--teal);font-weight:700}.card footer .del{color:var(--red)}
+.empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(5,35,40,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:20}.modal.show{display:flex}.modal-card{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:none;font-size:28px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field.full{grid-column:1/-1}.field label{font-size:14px;font-weight:700}.check{display:flex;gap:8px;align-items:center}.check input{width:auto}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.notice{font-size:14px;color:var(--muted);margin-bottom:10px}
+.login-screen{position:fixed;inset:0;background:var(--teal);display:flex;overflow:auto;padding:16px}.login-card{margin:auto;width:min(400px,100%);background:#fff;border-radius:14px;padding:24px;text-align:center}.login-card input{margin-bottom:8px}.login-logo{background:#000;border-radius:8px;padding:12px}.login-logo img{width:100%;display:block}.login-btn{width:100%;margin-top:8px}.login-msg{color:var(--red);min-height:22px;margin-bottom:6px}.ver{display:flex;gap:6px;font-size:14px}.ver input{width:auto;margin:0}
+@media(max-width:700px){.filters,.form-grid{grid-template-columns:1fr}.brand p{display:none}}
+.sel{display:flex;gap:8px;align-items:center;font-size:14px}.sel input{width:20px;height:20px}.summary{flex-wrap:wrap;gap:8px}#barra{display:none;position:sticky;bottom:0;background:var(--teal);color:#fff;padding:12px;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:10}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo"><img src="assets/logo-thiele.png" alt="THIELE"></div>
+    <h1>Controle de Máquinas</h1>
+    <p>Base Fortaleza • Acesso seguro</p>
+    <div id="loginMsg" class="login-msg"></div>
+    <input id="loginEmail" type="email" placeholder="E-mail" autocomplete="email">
+    <input id="loginPassword" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+    <label class="ver"><input type="checkbox" onchange="loginPassword.type=this.checked?'text':'password'"> Mostrar senha</label>
+    <button class="btn primary login-btn" onclick="entrar()">Entrar</button>
+    <button class="btn ghost login-btn" onclick="criarConta()">Criar conta</button>
+    <small>Cada usuário tem seu próprio login, mas todos compartilham as mesmas máquinas.</small>
+  </div>
+</div>
+<div id="appScreen" class="app-screen" style="display:none">
+<header><div class="header-inner"><div class="brand"><h1>Controle de Máquinas</h1><p>Base Fortaleza • acompanhamento online do almoxarifado</p></div><div class="header-right"><div id="status" class="status">Conectando...</div><button class="btn logout" onclick="sair()">Sair</button></div></div></header>
+<main>
+<div class="toolbar"><button class="btn primary" onclick="abrirNovo()">＋ Nova máquina</button><button class="btn ghost" onclick="carregar()">↻ Atualizar</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="panel">
+<div class="filters">
+<input id="busca" placeholder="Pesquisar por cliente, loja, equipamento, série..." oninput="render()">
+<select id="clienteFiltro" onchange="render()"><option value="">Todos os clientes</option></select>
+<select id="tecnicoFiltro" onchange="render()"><option value="">Todos os técnicos</option></select>
+</div>
+</div>
+<div class="summary" id="summary"></div>
+<div id="tabela"></div>
+</main>
+<div id="barra"><b id="qtd"></b><button class="btn primary" onclick="gerarMensagem()">Gerar mensagem</button><button class="btn" onclick="limparSelecao()">Limpar</button></div>
+</div>
+
+<div class="modal" id="modal"><div class="modal-card">
+<div class="modal-head"><h2 id="modalTitulo">Nova máquina</h2><button class="close" onclick="fecharModal()">×</button></div>
+<div class="notice">As alterações são salvas online. Assim que outra pessoa abrir/atualizar o sistema, ela verá os mesmos dados.</div>
+<div class="form-grid">
+<div class="field"><label>Categoria</label><select id="f_categoria"><option value="litio">Bateria de lítio</option><option value="chumbo">Bateria de chumbo ácido</option><option value="polidora">Polidora</option><option value="outras">Enceradeiras</option></select></div>
+<div class="field"><label>Técnico</label><input id="f_tecnico"></div>
+<div class="field"><label>Código</label><input id="f_codigo"></div>
+<div class="field"><label>Cliente</label><input id="f_cliente"></div>
+<div class="field"><label>Loja</label><input id="f_loja"></div>
+<div class="field full"><label>Endereço</label><input id="f_endereco"></div>
+<div class="field"><label>Equipamento</label><input id="f_equipamento"></div>
+<div class="field"><label>Nº de série / AF</label><input id="f_serie"></div>
+<div class="field"><label>Horímetro</label><input id="f_horimetro"></div>
+<div class="field"><label>Preventiva</label><input id="f_preventiva"></div>
+<div class="field"><label>Data da última preventiva</label><input type="date" id="f_data_preventiva"></div>
+<div class="field full"><label>Observação</label><textarea id="f_observacao" rows="3"></textarea></div>
+<div class="field" id="aguaBox"><label>Data da água nas baterias</label><input type="date" id="f_data_agua"></div>
+<div class="field" id="aguaCheckBox"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_agua"> Água realizada</label></div>
+</div>
+<div class="form-actions"><button class="btn ghost" onclick="fecharModal()">Cancelar</button><button class="btn primary" onclick="salvar()">Salvar</button></div>
+</div></div>
+
+<div class="modal" id="msgModal"><div class="modal-card">
+<div class="modal-head"><h2>Mensagem de preventiva</h2><button class="close" onclick="fecharMensagem()">×</button></div>
+<textarea id="msgTexto" rows="12"></textarea>
+<div class="form-actions" style="flex-wrap:wrap"><button class="btn" onclick="copiarMensagem()">Copiar</button><button class="btn primary" onclick="abrirWhats()">Abrir no WhatsApp</button><button class="btn" onclick="registrarPreventiva()">Registrar preventiva hoje</button></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body></html>
